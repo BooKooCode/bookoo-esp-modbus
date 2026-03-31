@@ -494,6 +494,12 @@ static esp_err_t mbc_tcp_master_set_parameter_internal(void *ctx, uint16_t cid, 
             free(data_ptr);
             return ESP_ERR_INVALID_STATE;
         }
+        error = mbc_master_prepare_desc_data_for_write(&reg_info, request.command, data_ptr);
+        if (error != ESP_OK) {
+            ESP_LOGE(TAG, "fail to prepare parameter data.");
+            free(data_ptr);
+            return ESP_ERR_INVALID_STATE;
+        }
         // Send request to write characteristic data
         error = mbc_tcp_master_send_request_internal(ctx, &request, data_ptr, timeout_ms);
         if (error == ESP_OK) {

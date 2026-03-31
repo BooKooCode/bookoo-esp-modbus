@@ -237,6 +237,15 @@ menu "Modbus configuration"
                 otherwise the only legacy types are supported. The extended types include
                 integer, float, double types with different endianness and size.
 
+    config FMB_MASTER_COIL_WRITE_SINGLE_ENABLED
+        bool "Master uses function code 0x05 for single coil writes"
+        default n
+        help
+                If this option is set the Modbus master sends single coil writes using
+                Modbus function code 0x05 when descriptor entries define MB_PARAM_COIL
+                with mb_size equal to 1. Otherwise single coil writes continue to use
+                function code 0x0F for backward compatibility.
+
     config FMB_FUNC_HANDLERS_MAX
         int "Maximum number of Modbus function handlers"
         range 16 255

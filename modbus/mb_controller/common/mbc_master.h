@@ -88,6 +88,8 @@ typedef struct {
     iface_set_parameter_with_tout_fp set_parameter_with_tout; /*!< Interface set_parameter_with_uid_timeout method */
 } mbm_controller_iface_t;
 
+esp_err_t mbc_master_prepare_desc_data_for_write(const mb_parameter_descriptor_t *reg_info, uint8_t command, uint8_t *data_ptr);
+
 #ifdef __cplusplus
 }
 #endif

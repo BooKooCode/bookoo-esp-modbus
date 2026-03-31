@@ -167,10 +167,10 @@ typedef struct {
     uint8_t             mb_slave_addr;      /*!< Slave address of device in the Modbus segment */
     mb_param_type_t     mb_param_type;      /*!< Type of modbus parameter */
     uint16_t            mb_reg_start;       /*!< This is the Modbus register address. This is the 0 based value. */
-    uint16_t            mb_size;            /*!< Size of mb parameter in registers */
+    uint16_t            mb_size;            /*!< Size of mb parameter in registers or coil/discrete elements. */
     uint32_t            param_offset;       /*!< Parameter name (OFFSET in the parameter structure or address of instance) */
     mb_descr_type_t     param_type;         /*!< Float, U8, U16, U32, ASCII, etc. */
-    size_t              param_size;         /*!< Number of bytes in the parameter. */
+    size_t              param_size;         /*!< Number of bytes used by the local parameter storage. */
     mb_parameter_opt_t  param_opts;         /*!< Parameter options used to check limits and etc. */
     mb_param_perms_t    access;             /*!< Access permissions based on mode */
 } mb_parameter_descriptor_t;

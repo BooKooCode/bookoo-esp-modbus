@@ -734,6 +734,20 @@ esp_err_t mbc_master_set_param_data(void *dest, void *src, mb_descr_type_t param
     return err;
 }
 
+esp_err_t mbc_master_prepare_desc_data_for_write(const mb_parameter_descriptor_t *reg_info,
+        uint8_t command, uint8_t *data_ptr)
+{
+    MB_RETURN_ON_FALSE((reg_info && data_ptr), ESP_ERR_INVALID_ARG, TAG, "incorrect write data context.");
+
+    if ((reg_info->mb_param_type == MB_PARAM_COIL) && (command == MB_FUNC_WRITE_SINGLE_COIL)) {
+        MB_RETURN_ON_FALSE((reg_info->mb_size == 1), ESP_ERR_INVALID_ARG, TAG,
+                           "single coil command requires mb_size equal to 1.");
+        *(uint16_t *)data_ptr = mb_util_get_bits(data_ptr, 0, 1) ? 0xFF00 : 0x0000;
+    }
+
+    return ESP_OK;
+}
+
 // Helper function to get configured Modbus command for each type of Modbus register area.
 // Supports custom command options using the PAR_PERMS_CUST_CMD permission.
 // The MB_PARAM_CUSTOM register type mimics the custom commands specifically handled with
@@ -750,7 +764,15 @@ uint8_t mbc_master_get_command(const mb_parameter_descriptor_t *descr, mb_param_
         command = GET_CMD(mode, descr->access, MB_FUNC_READ_INPUT_REGISTER, 0);
         break;
     case MB_PARAM_COIL:
+#if CONFIG_FMB_MASTER_COIL_WRITE_SINGLE_ENABLED
+        if ((mode == MB_PARAM_WRITE) && (descr->access & PAR_PERMS_WRITE) && (descr->mb_size == 1)) {
+            command = MB_FUNC_WRITE_SINGLE_COIL;
+        } else {
+            command = GET_CMD(mode, descr->access, MB_FUNC_READ_COILS, MB_FUNC_WRITE_MULTIPLE_COILS);
+        }
+#else
         command = GET_CMD(mode, descr->access, MB_FUNC_READ_COILS, MB_FUNC_WRITE_MULTIPLE_COILS);
+#endif
         break;
     case MB_PARAM_DISCRETE:
         command = GET_CMD(mode, descr->access, MB_FUNC_READ_DISCRETE_INPUTS, 0);
