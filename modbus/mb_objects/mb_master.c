@@ -744,6 +744,10 @@ mb_err_enum_t mbm_poll(mb_base_t *inst)
             mb_port_timer_disable(MB_OBJ(inst->port_obj));
             error_type = mb_port_event_get_err_type(MB_OBJ(inst->port_obj));
             mbm_get_pdu_send_buf(inst, &mbm_obj->snd_frame);
+            // Release the transaction resource before notifying the waiting caller.
+            // Otherwise the caller can return from wait_req_finish() and start the
+            // next request while the port resource is still held, causing MB_EBUSY.
+            mb_port_event_res_release(MB_OBJ(inst->port_obj));
             switch (error_type) {
             case EV_ERROR_RESPOND_TIMEOUT:
                 mbm_error_cb_respond_timeout(inst, mbm_obj->master_dst_addr,
@@ -769,7 +773,6 @@ mb_err_enum_t mbm_poll(mb_base_t *inst)
             uint64_t time_div_us = mbm_obj->curr_trans_id ? (event.get_ts - mbm_obj->curr_trans_id) : 0;
             mbm_obj->curr_trans_id = 0;
             ESP_LOGD(TAG, MB_OBJ_FMT", transaction processing time(us) = %" PRId64, MB_OBJ_PARENT(inst), time_div_us);
-            mb_port_event_res_release(MB_OBJ(inst->port_obj));
             break;
 
         default:
