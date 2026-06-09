@@ -732,14 +732,18 @@ mb_err_enum_t mbm_poll(mb_base_t *inst)
                     }
                 }
             } else {
-                mb_port_event_set_err_type(MB_OBJ(inst->port_obj), EV_ERROR_EXECUTE_FUNCTION);
-                (void)mb_port_event_post(MB_OBJ(inst->port_obj), EVENT(EV_ERROR_PROCESS));
-                ESP_LOGE(TAG, MB_OBJ_FMT", execution is expired.", MB_OBJ_PARENT(inst));
+                ESP_LOGE(TAG, MB_OBJ_FMT", drop expired execution event, event_tid=%" PRIu64 ", current_tid=%" PRIu64,
+                         MB_OBJ_PARENT(inst), event.trans_id, mbm_obj->curr_trans_id);
             }
             break;
 
         case EV_ERROR_PROCESS:
             ESP_LOGD(TAG, MB_OBJ_FMT":EV_ERROR_PROCESS", MB_OBJ_PARENT(inst));
+            if ((event.trans_id != 0) && (event.trans_id != mbm_obj->curr_trans_id)) {
+                ESP_LOGE(TAG, MB_OBJ_FMT", drop expired error event, event_tid=%" PRIu64 ", current_tid=%" PRIu64,
+                         MB_OBJ_PARENT(inst), event.trans_id, mbm_obj->curr_trans_id);
+                break;
+            }
             // stop timer and execute specified error process callback function.
             mb_port_timer_disable(MB_OBJ(inst->port_obj));
             error_type = mb_port_event_get_err_type(MB_OBJ(inst->port_obj));

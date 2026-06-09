@@ -94,7 +94,10 @@ bool mb_port_event_post(mb_port_base_t *inst, mb_event_t event)
     temp_event.post_ts = esp_timer_get_time();
 
     if (event.event & EV_TRANS_START) {
-        atomic_store(&(inst->event_obj->curr_trans_id), temp_event.post_ts);
+        temp_event.trans_id = temp_event.post_ts;
+        atomic_store(&(inst->event_obj->curr_trans_id), temp_event.trans_id);
+    } else if (temp_event.trans_id == 0) {
+        temp_event.trans_id = atomic_load(&(inst->event_obj->curr_trans_id));
     }
     temp_event.event = (event.event & ~EV_TRANS_START);
 
@@ -130,7 +133,6 @@ bool mb_port_event_get(mb_port_base_t *inst, mb_event_t *event)
     bool event_happened = false;
 
     if (xQueueReceive(inst->event_obj->event_hdl, event, MB_EVENT_QUEUE_TIMEOUT_MAX) == pdTRUE) {
-        event->trans_id = atomic_load(&inst->event_obj->curr_trans_id);
         event->get_ts = esp_timer_get_time();
         event_happened = true;
     } else {
